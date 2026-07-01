@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高考志愿填报 · 信息采集</title>
+<meta name="description" content="高考志愿填报信息采集表，帮助AI为你量身推荐学校和专业">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #fff5f9;
+    --bg-secondary: #ffeef5;
+    --bg-card: #ffffff;
+    --bg-input: #fff0f6;
+    --border: #ffd6e7;
+    --border-focus: #ff85b3;
+    --text-primary: #4a3347;
+    --text-secondary: #8c6b82;
+    --text-muted: #c4a3b8;
+    --accent: #ff6b9d;
+    --accent-light: #ff85b3;
+    --accent-pale: #ffd6e7;
+    --accent-glow: rgba(255, 107, 157, 0.2);
+    --peach: #ffb8a8;
+    --lavender: #d4b8ff;
+    --mint: #a8e6cf;
+    --sky: #a8d8ff;
+    --lemon: #ffe4a0;
+    --success: #7ecba1;
+    --warning: #ffb366;
+    --danger: #ff7b7b;
+    --gradient-pink: linear-gradient(135deg, #ff9ed8 0%, #ff6b9d 50%, #ff85b3 100%);
+    --gradient-candy: linear-gradient(135deg, #ffd6e7 0%, #d4b8ff 100%);
+    --gradient-sunset: linear-gradient(135deg, #ffb8a8 0%, #ff6b9d 100%);
+    --radius: 20px;
+    --radius-sm: 14px;
+    --shadow-soft: 0 4px 20px rgba(255, 107, 157, 0.1);
+    --shadow-card: 0 2px 16px rgba(255, 107, 157, 0.08);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Floating decorations */
+  .deco {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+    font-size: 28px;
+    animation: floatDeco 6s ease-in-out infinite;
+  }
+  .deco:nth-child(1) { top: 8%; left: 5%; animation-delay: 0s; font-size: 24px; }
+  .deco:nth-child(2) { top: 15%; right: 8%; animation-delay: 1.5s; font-size: 20px; }
+  .deco:nth-child(3) { top: 35%; left: 3%; animation-delay: 0.8s; font-size: 18px; }
+  .deco:nth-child(4) { top: 55%; right: 5%; animation-delay: 2.2s; font-size: 22px; }
+  .deco:nth-child(5) { top: 75%; left: 7%; animation-delay: 3s; font-size: 16px; }
+  .deco:nth-child(6) { top: 90%; right: 10%; animation-delay: 1s; font-size: 20px; }
+
+  @keyframes floatDeco {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-12px) rotate(5deg); }
+    66% { transform: translateY(6px) rotate(-3deg); }
+  }
+
+  /* Wavy background shapes */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -100px;
+    right: -100px;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,182,214,0.25) 0%, transparent 70%);
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -80px;
+    left: -80px;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,184,255,0.2) 0%, transparent 70%);
+    z-index: 0;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 48px 20px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header-icon {
+    font-size: 56px;
+    margin-bottom: 12px;
+    display: inline-block;
+    animation: bounce 2s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(255,107,157,0.2));
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.05); }
+  }
+
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    background: var(--gradient-pink);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    max-width: 340px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  /* Progress bar */
+  .progress-container {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 245, 249, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gradient-pink);
+    border-radius: 10px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 2px 8px var(--accent-glow);
+    display: none;
+  }
+
+  .progress-fill:not([style*="width: 0%"])::after,
+  .progress-fill:not([style*="width:0%"])::after {
+    display: block;
+  }
+
+  /* Main container */
+  .container {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 12px 16px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 28px;
+    animation: popIn 0.5s ease-out both;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .section:nth-child(2) { animation-delay: 0.05s; }
+  .section:nth-child(3) { animation-delay: 0.1s; }
+  .section:nth-child(4) { animation-delay: 0.15s; }
+  .section:nth-child(5) { animation-delay: 0.2s; }
+  .section:nth-child(6) { animation-delay: 0.25s; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 0 4px;
+  }
+
+  .section-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--gradient-pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 3px 12px var(--accent-glow);
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .section-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 0 4px;
+    margin-top: -6px;
+    margin-bottom: 14px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-card);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-candy);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .card:hover::before {
+    opacity: 1;
+  }
+
+  .card:hover {
+    border-color: var(--accent-pale);
+    box-shadow: var(--shadow-soft);
+    transform: translateY(-1px);
+  }
+
+  .card-label {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-primary);
+  }
+
+  .required {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6b9d, #ff85b3);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+
+  .card-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  /* Inputs */
+  input[type="text"],
+  input[type="number"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg-input);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 15px;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 4px var(--accent-glow);
+    background: #fff;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-muted);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23c4a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  /* Score grid */
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .score-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .score-item label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding-left: 4px;
+    font-weight: 500;
+  }
+
+  .score-item input { text-align: center; }
+
+  /* Radio & Checkbox — Pill style */
+  .option-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .option-group.vertical {
+    flex-direction: column;
+  }
+
+  .option-item { position: relative; }
+
+  .option-item input[type="radio"],
+  .option-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .option-item label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    background: var(--bg-input);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .option-item label:active {
+    transform: scale(0.96);
+  }
+
+  .option-item input[type="radio"]:checked + label,
+  .option-item input[type="checkbox"]:checked + label {
+    background: linear-gradient(135deg, #fff0f6, #ffd6e7);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 2px 12px var(--accent-glow);
+    font-weight: 600;
+  }
+
+  /* Multi-select chips */
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip-item { position: relative; }
+
+  .chip-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .chip-item label {
+    display: inline-block;
+    padding: 8px 16px;
+    background: var(--bg-input);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .chip-item label:active { transform: scale(0.96); }
+
+  .chip-item input[type="checkbox"]:checked + label {
+    background: linear-gradient(135deg, #fff0f6, #ffd6e7);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 2px 8px var(--accent-glow);
+    font-weight: 600;
+  }
+
+  .inline-extra { margin-top: 10px; }
+  .inline-extra input { font-size: 14px; padding: 10px 14px; }
+
+  /* Alert boxes */
+  .alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  .alert-info {
+    background: linear-gradient(135deg, #fff0f6, #fbe4f3);
+    border: 1px solid var(--accent-pale);
+    color: var(--accent);
+  }
+
+  .alert-tip {
+    background: linear-gradient(135deg, #eafff3, #d8f5e6);
+    border: 1px solid #a8e6cf;
+    color: #5ba37e;
+  }
+
+  .alert-warn {
+    background: linear-gradient(135deg, #fff8ed, #ffeed4);
+    border: 1px solid #ffd6a0;
+    color: #c48530;
+  }
+
+  /* Submit */
+  .submit-area {
+    text-align: center;
+    padding: 28px 0 40px;
+  }
+
+  .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 52px;
+    background: var(--gradient-pink);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 24px var(--accent-glow);
+    -webkit-tap-highlight-color: transparent;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 32px rgba(255,107,157,0.3);
+  }
+
+  .btn-submit:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(74, 51, 71, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: flex-end;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 28px 28px 0 0;
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-handle {
+    width: 44px;
+    height: 5px;
+    background: var(--accent-pale);
+    border-radius: 5px;
+    margin: 12px auto;
+    flex-shrink: 0;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .modal-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .modal-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .modal-close:hover {
+    background: var(--accent-pale);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .modal-body {
+    padding: 20px 24px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .result-text {
+    background: var(--bg-input);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  .modal-footer {
+    padding: 16px 24px 32px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .btn-copy {
+    width: 100%;
+    padding: 14px;
+    background: var(--gradient-pink);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+
+  .btn-copy:hover { opacity: 0.9; }
+
+  .btn-copy.copied {
+    background: linear-gradient(135deg, #a8e6cf 0%, #7ecba1 100%);
+    box-shadow: 0 4px 16px rgba(126,203,161,0.3);
+  }
+
+  /* Validation */
+  .card.error {
+    border-color: var(--danger);
+    animation: shake 0.4s ease;
+    box-shadow: 0 0 0 4px rgba(255,123,123,0.15);
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 8px;
+    display: none;
+    font-weight: 500;
+  }
+
+  .card.error .error-msg { display: block; }
+
+  /* Responsive */
+  @media (min-width: 600px) {
+    .container { padding: 20px 24px 100px; }
+    .header { padding: 56px 24px 28px; }
+    .header h1 { font-size: 30px; }
+    .card { padding: 22px 24px; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--accent-pale); border-radius: 3px; }
+
+  /* Footer cute */
+  .footer-cute {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating decorations -->
+<div class="deco">🌸</div>
+<div class="deco">⭐</div>
+<div class="deco">🎀</div>
+<div class="deco">☁️</div>
+<div class="deco">💫</div>
+<div class="deco">🌷</div>
+
+<!-- Progress Bar -->
+<div class="progress-container">
+  <div class="progress-info">
+    <span id="progressLabel">🌱 开始填写</span>
+    <span id="progressPercent">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-icon">🎓</div>
+  <h1>高考志愿信息采集</h1>
+  <p>认真填写以下信息，AI 将为你量身推荐最合适的学校和专业方案 ✨</p>
+</div>
+
+<div class="container">
+
+  <!-- Section 1: 基础信息 -->
+  <div class="section" id="sec1">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <div class="section-title">基础信息</div>
+    </div>
+
+    <div class="card" data-required="true" data-field="nickname">
+      <div class="card-label">✏️ 昵称 <span class="required">必填</span></div>
+      <input type="text" id="nickname" placeholder="填个昵称就好~">
+      <div class="error-msg">请填写昵称哦 ✨</div>
+    </div>
+
+    <div class="card" data-required="true" data-field="gender">
+      <div class="card-label">🙋 性别 <span class="required">必填</span></div>
+      <div class="option-group">
+        <div class="option-item">
+          <input type="radio" name="gender" id="gender_f" value="女">
+          <label for="gender_f">👧 女生</label>
+        </div>
+        <div class="option-item">
+          <input type="radio" name="gender" id="gender_m" value="男">
+          <label for="gender_m">👦 男生</label>
+        </div>
+      </div>
+      <div class="error-msg">请选择性别哦~</div>
+    </div>
+
+    <div class="card" data-required="true" data-field="province">
+      <div class="card-label">📍 省份 <span class="required">必填</span></div>
+      <select id="province">
+        <option value="">请选择你的省份</option>
+        <option>北京</option><option>天津</option><option>上海</option><option>重庆</option>
+        <option>河北</option><option>山西</option><option>辽宁</option><option>吉林</option>
+        <option>黑龙江</option><option>江苏</option><option>浙江</option><option>安徽</option>
+        <option>福建</option><option>江西</option><option>山东</option><option>河南</option>
+        <option>湖北</option><option>湖南</option><option>广东</option><option>海南</option>
+        <option>四川</option><option>贵州</option><option>云南</option><option>陕西</option>
+        <option>甘肃</option><option>青海</option><option>内蒙古</option><option>广西</option>
+        <option>西藏</option><option>宁夏</option><option>新疆</option>
+      </select>
+      <div class="error-msg">请选择省份~</div>
+    </div>
+
+    <div class="card" data-required="true" data-field="category">
+      <div class="card-label">📐 科类 <span class="required">必填</span></div>
+      <div class="option-group">
+        <div class="option-item">
+          <input type="radio" name="category" id="cat_phy" value="物理类">
+          <label for="cat_phy">🔬 物理类</label>
+        </div>
+        <div class="option-item">
+          <input type="radio" name="category" id="cat_his" value="历史类">
+          <label for="cat_his">📖 历史类</label>
+        </div>
+      </div>
+      <div class="error-msg">请选择科类~</div>
+    </div>
+
+    <div class="card" data-field="subjects">
+      <div class="card-label">📝 选科组合</div>
+      <div class="card-hint">除物理/历史外，另外两门选了什么？可多选~</div>
+      <div class="chip-group">
+        <div class="chip-item"><input type="checkbox" name="subjects" id="sub_chem" value="化学"><label for="sub_chem">🧪 化学</label></div>
+        <div class="chip-item"><input type="checkbox" name="subjects" id="sub_bio" value="生物"><label for="sub_bio">🧬 生物</label></div>
+        <div class="chip-item"><input type="checkbox" name="subjects" id="sub_pol" value="政治"><label for="sub_pol">📜 政治</label></div>
+        <div class="chip-item"><input type="checkbox" name="subjects" id="sub_geo" value="地理"><label for="sub_geo">🌍 地理</label></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: 成绩与排名 -->
+  <div class="section" id="sec2">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <div class="section-title">成绩与排名</div>
+    </div>
+
+    <div class="card" data-required="true" data-field="totalScore">
+      <div class="card-label">💯 高考总分 <span class="required">必填</span></div>
+      <input type="number" id="totalScore" placeholder="例：528" inputmode="numeric">
+      <div class="error-msg">请填写总分~</div>
+    </div>
+
+    <div class="card" data-required="true" data-field="rank">
+      <div class="card-label">📊 全省排名（位次） <span class="required">必填</span></div>
+      <input type="number" id="rank" placeholder="例：85000" inputmode="numeric">
+      <div class="error-msg">请填写排名~</div>
+    </div>
+
+    <div class="card" data-field="scores">
+      <div class="card-label">📋 各科成绩</div>
+      <div class="card-hint">选填，填了能帮 AI 更好地分析你的优势学科哦~</div>
+      <div class="score-grid">
+        <div class="score-item"><label>语文</label><input type="number" id="score_cn" placeholder="—" inputmode="numeric"></div>
+        <div class="score-item"><label>数学</label><input type="number" id="score_math" placeholder="—" inputmode="numeric"></div>
+        <div class="score-item"><label>英语</label><input type="number" id="score_en" placeholder="—" inputmode="numeric"></div>
+        <div class="score-item"><label>物理/历史</label><input type="number" id="score_main" placeholder="—" inputmode="numeric"></div>
+        <div class="score-item"><label>选科1</label><input type="number" id="score_s1" placeholder="—" inputmode="numeric"></div>
+        <div class="score-item"><label>选科2</label><input type="number" id="score_s2" placeholder="—" inputmode="numeric"></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="bonus">
+      <div class="card-label">🎁 是否有加分政策</div>
+      <div class="option-group">
+        <div class="option-item">
+          <input type="radio" name="bonus" id="bonus_no" value="无">
+          <label for="bonus_no">无加分</label>
+        </div>
+        <div class="option-item">
+          <input type="radio" name="bonus" id="bonus_yes" value="有">
+          <label for="bonus_yes">有加分</label>
+        </div>
+      </div>
+      <div class="inline-extra" id="bonusDetail" style="display:none">
+        <input type="text" id="bonusText" placeholder="请说明加分类型和分数~">
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: 志愿偏好 -->
+  <div class="section" id="sec3">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <div class="section-title">志愿偏好</div>
+    </div>
+
+    <!-- 城市 -->
+    <div class="alert alert-info">🏙️ 城市偏好</div>
+
+    <div class="card" data-field="wantCities">
+      <div class="card-label">💖 最想去的城市/地区</div>
+      <div class="card-hint">可多选，也可在下方补充~</div>
+      <div class="chip-group">
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_bj" value="北京"><label for="city_bj">北京</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_sh" value="上海"><label for="city_sh">上海</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_gz" value="广州/深圳"><label for="city_gz">广深</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_hz" value="杭州"><label for="city_hz">杭州</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_nj" value="南京"><label for="city_nj">南京</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_cd" value="成都"><label for="city_cd">成都</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_wh" value="武汉"><label for="city_wh">武汉</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_xa" value="西安"><label for="city_xa">西安</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_cq" value="重庆"><label for="city_cq">重庆</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantCities" id="city_tj" value="天津"><label for="city_tj">天津</label></div>
+      </div>
+      <div class="inline-extra">
+        <input type="text" id="wantCitiesExtra" placeholder="其他想去的城市~">
+      </div>
+    </div>
+
+    <div class="card" data-field="avoidRegion">
+      <div class="card-label">🙅 不想去的地区</div>
+      <div class="chip-group">
+        <div class="chip-item"><input type="checkbox" name="avoidRegion" id="avoid_db" value="东北"><label for="avoid_db">东北</label></div>
+        <div class="chip-item"><input type="checkbox" name="avoidRegion" id="avoid_xb" value="西北"><label for="avoid_xb">西北</label></div>
+        <div class="chip-item"><input type="checkbox" name="avoidRegion" id="avoid_xn" value="西南"><label for="avoid_xn">西南</label></div>
+        <div class="chip-item"><input type="checkbox" name="avoidRegion" id="avoid_none" value="都可以"><label for="avoid_none">都可以~</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="stayProvince">
+      <div class="card-label">🏠 省内 vs 省外</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="stayProvince" id="sp_in" value="优先省内"><label for="sp_in">优先省内</label></div>
+        <div class="option-item"><input type="radio" name="stayProvince" id="sp_out" value="优先省外"><label for="sp_out">优先省外</label></div>
+        <div class="option-item"><input type="radio" name="stayProvince" id="sp_any" value="都可以"><label for="sp_any">都可以</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="cityVsSchool">
+      <div class="card-label">⚖️ 城市 vs 学校，更看重哪个？</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="cityVsSchool" id="cvs_city" value="城市优先"><label for="cvs_city">🏙️ 城市优先</label></div>
+        <div class="option-item"><input type="radio" name="cityVsSchool" id="cvs_school" value="学校优先"><label for="cvs_school">🏫 学校优先</label></div>
+        <div class="option-item"><input type="radio" name="cityVsSchool" id="cvs_both" value="都重要"><label for="cvs_both">都重要</label></div>
+      </div>
+    </div>
+
+    <!-- 学校 -->
+    <div class="alert alert-info">🏫 学校偏好</div>
+
+    <div class="card" data-field="schoolLevel">
+      <div class="card-label">🏅 对学校层次的期望</div>
+      <div class="option-group vertical">
+        <div class="option-item"><input type="radio" name="schoolLevel" id="sl_985" value="985"><label for="sl_985">🌟 985</label></div>
+        <div class="option-item"><input type="radio" name="schoolLevel" id="sl_211" value="211"><label for="sl_211">⭐ 211</label></div>
+        <div class="option-item"><input type="radio" name="schoolLevel" id="sl_1" value="普通一本"><label for="sl_1">📗 普通一本</label></div>
+        <div class="option-item"><input type="radio" name="schoolLevel" id="sl_2" value="二本"><label for="sl_2">📘 二本</label></div>
+        <div class="option-item"><input type="radio" name="schoolLevel" id="sl_any" value="看分数来"><label for="sl_any">🤷 都可以，看分数来</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="schoolType">
+      <div class="card-label">🏷️ 学校类型偏好</div>
+      <div class="card-hint">可多选~</div>
+      <div class="chip-group">
+        <div class="chip-item"><input type="checkbox" name="schoolType" id="st_comp" value="综合类"><label for="st_comp">综合类</label></div>
+        <div class="chip-item"><input type="checkbox" name="schoolType" id="st_tech" value="理工类"><label for="st_tech">理工类</label></div>
+        <div class="chip-item"><input type="checkbox" name="schoolType" id="st_norm" value="师范类"><label for="st_norm">师范类</label></div>
+        <div class="chip-item"><input type="checkbox" name="schoolType" id="st_fin" value="财经类"><label for="st_fin">财经类</label></div>
+        <div class="chip-item"><input type="checkbox" name="schoolType" id="st_med" value="医学类"><label for="st_med">医学类</label></div>
+        <div class="chip-item"><input type="checkbox" name="schoolType" id="st_law" value="政法类"><label for="st_law">政法类</label></div>
+        <div class="chip-item"><input type="checkbox" name="schoolType" id="st_lang" value="语言类"><label for="st_lang">语言类</label></div>
+        <div class="chip-item"><input type="checkbox" name="schoolType" id="st_art" value="艺术类"><label for="st_art">艺术类</label></div>
+        <div class="chip-item"><input type="checkbox" name="schoolType" id="st_any" value="都可以"><label for="st_any">都可以</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="acceptPrivate">
+      <div class="card-label">🏢 是否接受民办/独立学院</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="acceptPrivate" id="ap_yes" value="接受"><label for="ap_yes">接受</label></div>
+        <div class="option-item"><input type="radio" name="acceptPrivate" id="ap_no" value="不接受"><label for="ap_no">不接受</label></div>
+        <div class="option-item"><input type="radio" name="acceptPrivate" id="ap_bao" value="保底可以"><label for="ap_bao">保底可以</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="acceptCoop">
+      <div class="card-label">🌐 是否接受中外合作办学</div>
+      <div class="card-hint">中外合作通常学费较高，2~8万/年</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="acceptCoop" id="ac_yes" value="接受"><label for="ac_yes">接受</label></div>
+        <div class="option-item"><input type="radio" name="acceptCoop" id="ac_no" value="不接受"><label for="ac_no">不接受</label></div>
+      </div>
+    </div>
+
+    <!-- 专业 -->
+    <div class="alert alert-info">📚 专业偏好</div>
+
+    <div class="card" data-field="wantMajors">
+      <div class="card-label">💡 最感兴趣的专业方向</div>
+      <div class="card-hint">可多选，也可在下方补充~</div>
+      <div class="chip-group">
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_cs" value="计算机/软件"><label for="mj_cs">💻 计算机</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_ai" value="人工智能"><label for="mj_ai">🤖 人工智能</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_ee" value="电子信息"><label for="mj_ee">📡 电子信息</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_fin" value="金融/经济"><label for="mj_fin">💰 金融经济</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_acc" value="会计/财管"><label for="mj_acc">📒 会计财管</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_law" value="法学"><label for="mj_law">⚖️ 法学</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_med" value="医学"><label for="mj_med">🩺 医学</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_nur" value="护理"><label for="mj_nur">💉 护理</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_edu" value="教育/师范"><label for="mj_edu">👩‍🏫 教育师范</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_media" value="新闻传播"><label for="mj_media">📰 新闻传播</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_en" value="英语/翻译"><label for="mj_en">🌎 英语翻译</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_design" value="设计/美术"><label for="mj_design">🎨 设计美术</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_arch" value="建筑/土木"><label for="mj_arch">🏗️ 建筑土木</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_bio" value="生物/食品"><label for="mj_bio">🧬 生物食品</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_psy" value="心理学"><label for="mj_psy">🧠 心理学</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_mech" value="机械/自动化"><label for="mj_mech">⚙️ 机械自动化</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_chem" value="化学/材料"><label for="mj_chem">🧪 化学材料</label></div>
+        <div class="chip-item"><input type="checkbox" name="wantMajors" id="mj_pub" value="公共管理"><label for="mj_pub">🏛️ 公共管理</label></div>
+      </div>
+      <div class="inline-extra">
+        <input type="text" id="wantMajorsExtra" placeholder="其他感兴趣的专业~">
+      </div>
+    </div>
+
+    <div class="card" data-field="avoidMajors">
+      <div class="card-label">🚫 明确不想学的专业</div>
+      <input type="text" id="avoidMajors" placeholder="例：不想学医、不想学土木……">
+    </div>
+
+    <div class="card" data-field="majorVsSchool">
+      <div class="card-label">⚖️ 专业 vs 学校，更看重哪个？</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="majorVsSchool" id="mvs_major" value="专业优先"><label for="mvs_major">📚 专业优先</label></div>
+        <div class="option-item"><input type="radio" name="majorVsSchool" id="mvs_school" value="学校优先"><label for="mvs_school">🏫 学校优先</label></div>
+        <div class="option-item"><input type="radio" name="majorVsSchool" id="mvs_both" value="都重要"><label for="mvs_both">都重要</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="acceptAdjust">
+      <div class="card-label">🔄 是否接受专业调剂</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="acceptAdjust" id="aa_yes" value="接受"><label for="aa_yes">接受</label></div>
+        <div class="option-item"><input type="radio" name="acceptAdjust" id="aa_no" value="不接受"><label for="aa_no">不接受</label></div>
+        <div class="option-item"><input type="radio" name="acceptAdjust" id="aa_dep" value="看情况"><label for="aa_dep">看情况</label></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: 兴趣与个人特点 -->
+  <div class="section" id="sec4">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <div class="section-title">兴趣与个人特点</div>
+    </div>
+    <div class="section-subtitle">没有标准答案，真实填写就好~ 🌈</div>
+
+    <div class="card" data-field="hobbies">
+      <div class="card-label">🎯 平时喜欢做什么</div>
+      <div class="card-hint">可多选，也可在下方补充~</div>
+      <div class="chip-group">
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_read" value="看书"><label for="hb_read">📚 看书</label></div>
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_game" value="打游戏"><label for="hb_game">🎮 打游戏</label></div>
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_draw" value="画画"><label for="hb_draw">🎨 画画</label></div>
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_sport" value="运动"><label for="hb_sport">⚽ 运动</label></div>
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_music" value="音乐"><label for="hb_music">🎵 音乐</label></div>
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_video" value="刷视频"><label for="hb_video">📱 刷视频</label></div>
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_code" value="编程"><label for="hb_code">💻 编程</label></div>
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_cook" value="烹饪"><label for="hb_cook">🍳 烹饪</label></div>
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_travel" value="旅行"><label for="hb_travel">✈️ 旅行</label></div>
+        <div class="chip-item"><input type="checkbox" name="hobbies" id="hb_photo" value="摄影"><label for="hb_photo">📷 摄影</label></div>
+      </div>
+      <div class="inline-extra">
+        <input type="text" id="hobbiesExtra" placeholder="其他爱好~">
+      </div>
+    </div>
+
+    <div class="card" data-field="goodSubjects">
+      <div class="card-label">💪 擅长的学科</div>
+      <input type="text" id="goodSubjects" placeholder="哪科学起来最轻松？">
+    </div>
+
+    <div class="card" data-field="badSubjects">
+      <div class="card-label">😵 不擅长/讨厌的学科</div>
+      <input type="text" id="badSubjects" placeholder="哪科最头疼？">
+    </div>
+
+    <div class="card" data-field="personality">
+      <div class="card-label">🌸 性格偏向</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="personality" id="pers_intro" value="偏内向安静"><label for="pers_intro">🤫 偏内向安静</label></div>
+        <div class="option-item"><input type="radio" name="personality" id="pers_extro" value="偏外向社交"><label for="pers_extro">🗣️ 偏外向活泼</label></div>
+        <div class="option-item"><input type="radio" name="personality" id="pers_mid" value="中间"><label for="pers_mid">😊 中间型</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="careerGoal">
+      <div class="card-label">🚀 是否有明确的职业方向</div>
+      <div class="chip-group">
+        <div class="chip-item"><input type="checkbox" name="careerGoal" id="cg_teacher" value="当老师"><label for="cg_teacher">👩‍🏫 当老师</label></div>
+        <div class="chip-item"><input type="checkbox" name="careerGoal" id="cg_it" value="进互联网"><label for="cg_it">💻 进互联网</label></div>
+        <div class="chip-item"><input type="checkbox" name="careerGoal" id="cg_gov" value="考公务员"><label for="cg_gov">🏛️ 考公务员</label></div>
+        <div class="chip-item"><input type="checkbox" name="careerGoal" id="cg_doc" value="当医生"><label for="cg_doc">🩺 当医生</label></div>
+        <div class="chip-item"><input type="checkbox" name="careerGoal" id="cg_biz" value="创业/做生意"><label for="cg_biz">💼 创业</label></div>
+        <div class="chip-item"><input type="checkbox" name="careerGoal" id="cg_none" value="还没想好"><label for="cg_none">🤔 还没想好</label></div>
+      </div>
+      <div class="inline-extra">
+        <input type="text" id="careerGoalExtra" placeholder="其他职业方向~">
+      </div>
+    </div>
+
+    <div class="card" data-field="awards">
+      <div class="card-label">🏆 特长/获奖经历</div>
+      <textarea id="awards" placeholder="例：英语竞赛省二等奖、校篮球队、钢琴十级……没有也可以不填~"></textarea>
+    </div>
+  </div>
+
+  <!-- Section 5: 现实约束 -->
+  <div class="section" id="sec5">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <div class="section-title">现实约束条件</div>
+    </div>
+    <div class="alert alert-warn">⚠️ 这部分很重要但容易被忽略，请如实填写哦~</div>
+
+    <div class="card" data-field="finance">
+      <div class="card-label">💰 家庭经济情况</div>
+      <div class="option-group vertical">
+        <div class="option-item"><input type="radio" name="finance" id="fin_ok" value="学费无压力"><label for="fin_ok">学费无压力</label></div>
+        <div class="option-item"><input type="radio" name="finance" id="fin_pub" value="公办学费可以"><label for="fin_pub">公办学费可以</label></div>
+        <div class="option-item"><input type="radio" name="finance" id="fin_low" value="希望尽量便宜"><label for="fin_low">希望尽量便宜</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="graduate">
+      <div class="card-label">🎓 是否考虑将来考研</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="graduate" id="grad_yes" value="一定会考研"><label for="grad_yes">一定会</label></div>
+        <div class="option-item"><input type="radio" name="graduate" id="grad_maybe" value="可能会考研"><label for="grad_maybe">可能会</label></div>
+        <div class="option-item"><input type="radio" name="graduate" id="grad_no" value="不想考研"><label for="grad_no">不想</label></div>
+        <div class="option-item"><input type="radio" name="graduate" id="grad_idk" value="还没想过"><label for="grad_idk">没想过</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="abroad">
+      <div class="card-label">✈️ 是否考虑出国留学</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="abroad" id="abroad_yes" value="考虑出国"><label for="abroad_yes">是</label></div>
+        <div class="option-item"><input type="radio" name="abroad" id="abroad_no" value="不考虑出国"><label for="abroad_no">否</label></div>
+        <div class="option-item"><input type="radio" name="abroad" id="abroad_dep" value="出国看情况"><label for="abroad_dep">看情况</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="civilService">
+      <div class="card-label">📋 是否考虑将来考公/考编</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="civilService" id="cs_yes" value="考虑考公考编"><label for="cs_yes">是</label></div>
+        <div class="option-item"><input type="radio" name="civilService" id="cs_no" value="不考虑考公考编"><label for="cs_no">否</label></div>
+        <div class="option-item"><input type="radio" name="civilService" id="cs_dep" value="考公看情况"><label for="cs_dep">看情况</label></div>
+      </div>
+    </div>
+
+    <div class="card" data-field="health">
+      <div class="card-label">🏥 身体条件限制</div>
+      <div class="option-group">
+        <div class="option-item"><input type="radio" name="health" id="hp_none" value="无身体限制"><label for="hp_none">无</label></div>
+        <div class="option-item"><input type="radio" name="health" id="hp_yes" value="有身体限制"><label for="hp_yes">有</label></div>
+      </div>
+      <div class="inline-extra" id="healthDetail" style="display:none">
+        <input type="text" id="healthText" placeholder="请说明（如色盲色弱、视力等）">
+      </div>
+    </div>
+
+    <div class="card" data-field="familyOpinion">
+      <div class="card-label">👨‍👩‍👧 家人的意见或要求</div>
+      <input type="text" id="familyOpinion" placeholder="例：家人希望学医 / 希望留在省内 / 无特别要求">
+    </div>
+  </div>
+
+  <!-- Section 6: 补充 -->
+  <div class="section" id="sec6">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <div class="section-title">还有想说的吗？</div>
+    </div>
+    <div class="alert alert-tip">💭 比如特别羡慕某个学校？有朋友推荐了某个专业？有什么担心的？</div>
+
+    <div class="card" data-field="extra">
+      <textarea id="extra" rows="4" placeholder="自由发挥，写什么都行~"></textarea>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="submit-area">
+    <button class="btn-submit" onclick="generateResult()">
+      ✨ 生成汇总报告
+    </button>
+  </div>
+
+  <div class="footer-cute">用 🩷 制作 · 祝你金榜题名</div>
+
+</div>
+
+<!-- Result Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2>📋 汇总报告</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="card-hint" style="margin-bottom:12px">以下是整理好的信息，复制后直接发给 AI 就可以啦~ 🎀</div>
+      <div class="result-text" id="resultText"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-copy" id="btnCopy" onclick="copyResult()">📋 复制到剪贴板</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Toggle bonus detail
+  document.querySelectorAll('input[name="bonus"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('bonusDetail').style.display = r.value === '有' && r.checked ? 'block' : 'none';
+    });
+  });
+
+  // Toggle health detail
+  document.querySelectorAll('input[name="health"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('healthDetail').style.display = r.value === '有身体限制' && r.checked ? 'block' : 'none';
+    });
+  });
+
+  // Progress tracking
+  function updateProgress() {
+    const fields = [
+      () => document.getElementById('nickname').value.trim(),
+      () => getRadioValue('gender'),
+      () => document.getElementById('province').value,
+      () => getRadioValue('category'),
+      () => document.getElementById('totalScore').value,
+      () => document.getElementById('rank').value,
+      () => getRadioValue('stayProvince'),
+      () => getRadioValue('cityVsSchool'),
+      () => getCheckedValues('wantMajors').length > 0 || document.getElementById('wantMajorsExtra').value.trim(),
+      () => getRadioValue('majorVsSchool'),
+      () => getRadioValue('personality'),
+      () => getRadioValue('finance'),
+      () => getRadioValue('graduate'),
+    ];
+
+    const filled = fields.filter(f => {
+      try { return !!f(); } catch { return false; }
+    }).length;
+
+    const pct = Math.round((filled / fields.length) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPercent').textContent = pct + '%';
+
+    const labels = ['🌱 开始填写', '🌿 继续加油~', '🌻 快填完啦', '🌟 马上完成！', '🎉 信息已齐全！'];
+    const idx = pct < 20 ? 0 : pct < 50 ? 1 : pct < 80 ? 2 : pct < 100 ? 3 : 4;
+    document.getElementById('progressLabel').textContent = labels[idx];
+  }
+
+  document.addEventListener('input', updateProgress);
+  document.addEventListener('change', updateProgress);
+
+  function getRadioValue(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  }
+
+  function getCheckedValues(name) {
+    return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(e => e.value);
+  }
+
+  function getInputValue(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function validate() {
+    let ok = true;
+    const requiredCards = document.querySelectorAll('.card[data-required="true"]');
+
+    requiredCards.forEach(card => {
+      card.classList.remove('error');
+      const field = card.dataset.field;
+
+      let filled = false;
+      if (field === 'nickname') filled = !!getInputValue('nickname');
+      else if (field === 'gender') filled = !!getRadioValue('gender');
+      else if (field === 'province') filled = !!document.getElementById('province').value;
+      else if (field === 'category') filled = !!getRadioValue('category');
+      else if (field === 'totalScore') filled = !!getInputValue('totalScore');
+      else if (field === 'rank') filled = !!getInputValue('rank');
+
+      if (!filled) {
+        card.classList.add('error');
+        if (ok) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        ok = false;
+      }
+    });
+
+    return ok;
+  }
+
+  function generateResult() {
+    if (!validate()) return;
+
+    const lines = [];
+    lines.push('# 高考志愿填报 · 个人信息');
+    lines.push('');
+
+    lines.push('## 基础信息');
+    lines.push(`- 昵称：${getInputValue('nickname')}`);
+    lines.push(`- 性别：${getRadioValue('gender')}`);
+    lines.push(`- 省份：${document.getElementById('province').value}`);
+    lines.push(`- 科类：${getRadioValue('category')}`);
+    const subjects = getCheckedValues('subjects');
+    if (subjects.length) lines.push(`- 选科组合：${getRadioValue('category').replace('类', '')} + ${subjects.join('、')}`);
+    lines.push('');
+
+    lines.push('## 成绩与排名');
+    lines.push(`- 高考总分：${getInputValue('totalScore')}`);
+    lines.push(`- 全省排名（位次）：${getInputValue('rank')}`);
+
+    const scoreFields = [
+      ['语文', 'score_cn'], ['数学', 'score_math'], ['英语', 'score_en'],
+      ['物理/历史', 'score_main'], ['选科1', 'score_s1'], ['选科2', 'score_s2']
+    ];
+    const scoreStrs = scoreFields.filter(([, id]) => getInputValue(id)).map(([name, id]) => `${name}${getInputValue(id)}`);
+    if (scoreStrs.length) lines.push(`- 各科成绩：${scoreStrs.join('，')}`);
+
+    const bonus = getRadioValue('bonus');
+    if (bonus === '有') {
+      lines.push(`- 加分政策：有，${getInputValue('bonusText') || '未说明'}`);
+    } else if (bonus) {
+      lines.push(`- 加分政策：无`);
+    }
+    lines.push('');
+
+    lines.push('## 志愿偏好');
+    lines.push('');
+    lines.push('### 城市偏好');
+    const wantCities = getCheckedValues('wantCities');
+    const extraCities = getInputValue('wantCitiesExtra');
+    if (wantCities.length || extraCities) lines.push(`- 最想去的城市：${[...wantCities, extraCities].filter(Boolean).join('、')}`);
+
+    const avoidRegion = getCheckedValues('avoidRegion');
+    if (avoidRegion.length) lines.push(`- 不想去的地区：${avoidRegion.join('、')}`);
+
+    if (getRadioValue('stayProvince')) lines.push(`- 省内vs省外：${getRadioValue('stayProvince')}`);
+    if (getRadioValue('cityVsSchool')) lines.push(`- 城市vs学校：${getRadioValue('cityVsSchool')}`);
+    lines.push('');
+
+    lines.push('### 学校偏好');
+    if (getRadioValue('schoolLevel')) lines.push(`- 学校层次期望：${getRadioValue('schoolLevel')}`);
+    const schoolType = getCheckedValues('schoolType');
+    if (schoolType.length) lines.push(`- 学校类型偏好：${schoolType.join('、')}`);
+    if (getRadioValue('acceptPrivate')) lines.push(`- 是否接受民办：${getRadioValue('acceptPrivate')}`);
+    if (getRadioValue('acceptCoop')) lines.push(`- 是否接受中外合作：${getRadioValue('acceptCoop')}`);
+    lines.push('');
+
+    lines.push('### 专业偏好');
+    const wantMajors = getCheckedValues('wantMajors');
+    const extraMajors = getInputValue('wantMajorsExtra');
+    if (wantMajors.length || extraMajors) lines.push(`- 感兴趣的专业：${[...wantMajors, extraMajors].filter(Boolean).join('、')}`);
+    if (getInputValue('avoidMajors')) lines.push(`- 不想学的专业：${getInputValue('avoidMajors')}`);
+    if (getRadioValue('majorVsSchool')) lines.push(`- 专业vs学校：${getRadioValue('majorVsSchool')}`);
+    if (getRadioValue('acceptAdjust')) lines.push(`- 是否接受调剂：${getRadioValue('acceptAdjust')}`);
+    lines.push('');
+
+    lines.push('## 兴趣与个人特点');
+    const hobbies = getCheckedValues('hobbies');
+    const extraHobbies = getInputValue('hobbiesExtra');
+    if (hobbies.length || extraHobbies) lines.push(`- 爱好：${[...hobbies, extraHobbies].filter(Boolean).join('、')}`);
+    if (getInputValue('goodSubjects')) lines.push(`- 擅长学科：${getInputValue('goodSubjects')}`);
+    if (getInputValue('badSubjects')) lines.push(`- 不擅长学科：${getInputValue('badSubjects')}`);
+    if (getRadioValue('personality')) lines.push(`- 性格偏向：${getRadioValue('personality')}`);
+
+    const career = getCheckedValues('careerGoal');
+    const extraCareer = getInputValue('careerGoalExtra');
+    if (career.length || extraCareer) lines.push(`- 职业方向：${[...career, extraCareer].filter(Boolean).join('、')}`);
+    if (getInputValue('awards')) lines.push(`- 特长/获奖：${getInputValue('awards')}`);
+    lines.push('');
+
+    lines.push('## 现实约束条件');
+    if (getRadioValue('finance')) lines.push(`- 经济情况：${getRadioValue('finance')}`);
+    if (getRadioValue('graduate')) lines.push(`- 考研意向：${getRadioValue('graduate')}`);
+    if (getRadioValue('abroad')) lines.push(`- 出国意向：${getRadioValue('abroad')}`);
+    if (getRadioValue('civilService')) lines.push(`- 考公考编意向：${getRadioValue('civilService')}`);
+
+    const health = getRadioValue('health');
+    if (health === '有身体限制') {
+      lines.push(`- 身体条件限制：有，${getInputValue('healthText') || '未说明'}`);
+    } else if (health) {
+      lines.push(`- 身体条件限制：无`);
+    }
+    if (getInputValue('familyOpinion')) lines.push(`- 家人意见：${getInputValue('familyOpinion')}`);
+    lines.push('');
+
+    if (getInputValue('extra')) {
+      lines.push('## 补充信息');
+      lines.push(getInputValue('extra'));
+      lines.push('');
+    }
+
+    lines.push('---');
+    lines.push('请根据以上信息，帮我推荐高考志愿方案。要求：');
+    lines.push('1. 按"冲、稳、保"三个层次分组推荐');
+    lines.push('2. 每个层次推荐 3-5 所学校及具体专业');
+    lines.push('3. 说明每所学校的推荐理由');
+    lines.push('4. 参考该省近年录取数据');
+
+    document.getElementById('resultText').textContent = lines.join('\n');
+    document.getElementById('modalOverlay').classList.add('active');
+    document.getElementById('btnCopy').textContent = '📋 复制到剪贴板';
+    document.getElementById('btnCopy').classList.remove('copied');
+  }
+
+  async function copyResult() {
+    const text = document.getElementById('resultText').textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = '✅ 已复制！';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '📋 复制到剪贴板';
+        btn.classList.remove('copied');
+      }, 2500);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = '✅ 已复制！';
+      btn.classList.add('copied');
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+</script>
+
+</body>
+</html>
